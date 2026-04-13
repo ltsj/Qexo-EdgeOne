@@ -1,7 +1,11 @@
 .vercel
 .edgeone-dist
 .edgeone-static
-cloud-functions/app
+cloud-functions/core
+cloud-functions/hexoweb
+cloud-functions/templates
+cloud-functions/db
+cloud-functions/manage.py
 cloud-functions/requirements.txt
 *.py[cod]
 .idea

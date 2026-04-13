@@ -55,7 +55,7 @@ Required files:
 
 - `edgeone.json`: runs `python3 scripts/prepare_edgeone.py` during build
 - `cloud-functions/index.py`: handles `/` and all nested paths through Django routing
-- `cloud-functions/app/`: generated helper files copied during build, ignored by git
+- `cloud-functions/core/`, `cloud-functions/hexoweb/`, `cloud-functions/templates/`: generated helper files copied during build, ignored by git
 - `.edgeone-static/`: empty static output directory generated during build, ignored by git
 
 Deployment notes:
