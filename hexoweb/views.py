@@ -10,8 +10,6 @@ from django.shortcuts import redirect, render
 from django.template import loader
 
 import hexoweb.libs.i18n
-from hexoweb.libs.image import all_providers as all_image_providers
-from hexoweb.libs.image import get_params as get_image_params
 from hexoweb.libs.onepush import all_providers as onepush_providers
 from hexoweb.libs.onepush import get_notifier
 from hexoweb.libs.platforms import all_providers, get_params
@@ -19,6 +17,12 @@ from hexoweb.libs.platforms import all_configs as platform_configs
 from hexoweb.decorators import staff_required
 from hexoweb.init import InitService
 from .api import *
+
+
+def get_image_lib():
+    from hexoweb.libs import image as image_lib
+
+    return image_lib
 
 
 def page_404(request, exception):
@@ -342,7 +346,7 @@ def pages(request):
                 context["tags"] = Talk.tags
                 context["id"] = talk_id
                 context["values"] = Talk.values
-            if json.loads(get_setting_cached("IMG_HOST")).get("type") in hexoweb.libs.image.all_providers():
+            if json.loads(get_setting_cached("IMG_HOST")).get("type") in get_image_lib().all_providers():
                 context["img_bed"] = True
         elif "edit_page" in load_template:
             context["breadcrumb"] = "PageEditor"
@@ -354,7 +358,7 @@ def pages(request):
             context["file_path"] = file_path
             context["emoji"] = get_setting_cached("VDITOR_EMOJI")
             context["sidebar"] = get_setting_cached("PAGE_SIDEBAR")
-            if json.loads(get_setting_cached("IMG_HOST")).get("type") in hexoweb.libs.image.all_providers():
+            if json.loads(get_setting_cached("IMG_HOST")).get("type") in get_image_lib().all_providers():
                 context["img_bed"] = True
             context["AUTO_EXCERPT_CONFIG"] = get_setting_cached("AUTO_EXCERPT_CONFIG")
             context["breadcrumb_cn"] = gettext("EDIT_PAGE") + ": " + context['filename']
@@ -377,7 +381,7 @@ def pages(request):
             context["emoji"] = get_setting_cached("VDITOR_EMOJI")
             context["sidebar"] = get_setting_cached("POST_SIDEBAR")
             context["config"] = Provider().config
-            if json.loads(get_setting_cached("IMG_HOST")).get("type") in hexoweb.libs.image.all_providers():
+            if json.loads(get_setting_cached("IMG_HOST")).get("type") in get_image_lib().all_providers():
                 context["img_bed"] = True
             context["AUTO_EXCERPT_CONFIG"] = get_setting_cached("AUTO_EXCERPT_CONFIG")
         elif "new_page" in load_template:
@@ -393,7 +397,7 @@ def pages(request):
                 logging.error(gettext("GET_PAGE_SCAFFOLD_FAILED").format(repr(error)))
                 # context["error"] = repr(error)
                 context["front_matter"], context["file_content"] = {}, ""
-            if json.loads(get_setting_cached("IMG_HOST")).get("type") in hexoweb.libs.image.all_providers():
+            if json.loads(get_setting_cached("IMG_HOST")).get("type") in get_image_lib().all_providers():
                 context["img_bed"] = True
             context["AUTO_EXCERPT_CONFIG"] = get_setting_cached("AUTO_EXCERPT_CONFIG")
         elif "new" in load_template:
@@ -410,7 +414,7 @@ def pages(request):
                 logging.error(gettext("GET_POST_SCAFFOLD_FAILED").format(repr(error)))
                 # context["error"] = repr(error)
                 context["front_matter"], context["file_content"] = {}, ""
-            if json.loads(get_setting_cached("IMG_HOST")).get("type") in hexoweb.libs.image.all_providers():
+            if json.loads(get_setting_cached("IMG_HOST")).get("type") in get_image_lib().all_providers():
                 context["img_bed"] = True
             context["AUTO_EXCERPT_CONFIG"] = get_setting_cached("AUTO_EXCERPT_CONFIG")
         elif "posts" in load_template:
@@ -610,10 +614,11 @@ def pages(request):
                     context["all_pushers"][pusher] = params
                 # GET Image Host Settings
                 context["IMG_HOST"] = get_setting_cached("IMG_HOST")
-                all_provider = all_image_providers()
+                image_lib = get_image_lib()
+                all_provider = image_lib.all_providers()
                 context["all_image_hosts"] = dict()
                 for provider in all_provider:
-                    params = get_image_params(provider)
+                    params = image_lib.get_params(provider)
                     context["all_image_hosts"][provider] = params
                 # CDNs
                 context["ALL_CDN"] = json.loads(get_setting_cached("ALL_CDN_PREV"))

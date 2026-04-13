@@ -277,6 +277,11 @@ def _load_allowed_hosts(local_config):
                     'DOMAINS 未设置且未检测到平台自动注入域名, 请为 DOMAINS 环境变量填写实际域名, 例如 ["example.com"] 或 example.com'
                 )
             logging.info(f"从{'环境变量 DOMAINS' if domains_hosts else '平台环境变量'}获取域名: {hosts}")
+
+        if os.environ.get("QEXO_RUNTIME") == "edgeone":
+            for wildcard_host in [".edgeone.app", ".qcloudteo.com"]:
+                if wildcard_host not in hosts:
+                    hosts.append(wildcard_host)
         
         return hosts
 

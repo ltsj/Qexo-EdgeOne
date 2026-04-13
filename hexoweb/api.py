@@ -9,10 +9,14 @@ from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
-import hexoweb.libs.image
-from hexoweb.libs.image import get_image_host, delete_image
 from hexoweb.decorators import staff_required
 from .functions import *
+
+
+def get_image_lib():
+    from hexoweb.libs import image as image_lib
+
+    return image_lib
 
 
 # 登录验证API api/auth
@@ -716,7 +720,7 @@ def delete_img(request):
             image = ImageModel.objects.filter(date=image_date)
             msg = gettext("IMAGE_DEL_SUCCESS")
             if request.POST.get("sync") == "true" and image[0].deleteConfig:
-                msg = delete_image(json.loads(image[0].deleteConfig))
+                msg = get_image_lib().delete_image(json.loads(image[0].deleteConfig))
             image.delete()
             context = {"msg": msg, "status": True}
         except Exception as error:
@@ -787,10 +791,10 @@ def upload_img(request):
     if request.method == "POST":
         file = request.FILES.getlist('file[]')[0] if request.FILES.getlist('file[]') else request.FILES.getlist('file')[0]
         try:
-            from hexoweb.libs import image as image_lib
+            image_lib = get_image_lib()
             image_host = json.loads(get_setting_cached("IMG_HOST"))
             if image_host["type"] in image_lib.all_providers():
-                res = get_image_host(image_host["type"], **image_host["params"]).upload(file)
+                res = image_lib.get_image_host(image_host["type"], **image_host["params"]).upload(file)
                 context["url"] = res[0]
                 context["status"] = True
                 context["msg"] = gettext("UPLOAD_SUCCESS")
