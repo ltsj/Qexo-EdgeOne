@@ -46,6 +46,24 @@ Qexo 是一个快速、强大、美观的在线 静态博客编辑器。使用 G
   - Automatic update Easy and convenient, keep the latest
   - Customized Fields / Site Statistics / Page Management / Configuration Editing
   - Comment Notification / Image Upload / Logo Generation / API Expansion
+
+## Deploy To EdgeOne Pages
+
+This repository now includes native EdgeOne Pages support for Python cloud functions.
+
+Required files:
+
+- `edgeone.json`: runs `python3 scripts/prepare_edgeone.py` during build
+- `cloud-functions/index.py`: EdgeOne Pages Python entrypoint
+- `.edgeone-dist/`: generated build artifact directory, ignored by git
+
+Deployment notes:
+
+- Set your database environment variables the same way as other deployments.
+- Set `DOMAINS` to your EdgeOne domain list. Both `["example.com"]` and `example.com,www.example.com` are supported.
+- Deploy directly from Git. The build script will package Django into `.edgeone-dist/cloud-functions/app`.
+- Online self-update is not supported on EdgeOne runtime. Update by pushing new commits and redeploying.
+
 ## Acknowledgements 鸣谢
 - [Ace](https://ace.c9.io/)
 - [Argon-Dashboard-Django](https://github.com/creativetimofficial/argon-dashboard-django)

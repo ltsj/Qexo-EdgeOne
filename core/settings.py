@@ -228,20 +228,30 @@ def _load_allowed_hosts(local_config):
         return list(hosts)
     
     else:
-        # 环境变量模式：收集 DOMAINS 和 Vercel 环境变量
+        # 环境变量模式：收集 DOMAINS 和平台环境变量
         domains_hosts = []
         vercel_hosts = []
         
-        # 解析 DOMAINS 环境变量
+        # 解析 DOMAINS 环境变量，兼容 JSON 列表和逗号分隔字符串
         domains_raw = os.environ.get("DOMAINS")
         if domains_raw:
+            domains_raw = domains_raw.strip()
             try:
                 parsed = json.loads(domains_raw)
-                if not isinstance(parsed, (list, tuple)):
-                    raise exceptions.InitError('环境变量 DOMAINS 必须为列表, 例如 ["example.com"]')
-                domains_hosts = [h for h in parsed if h and h != "*"]
-            except json.JSONDecodeError as exc:
-                raise exceptions.InitError(f"DOMAINS 环境变量解析失败: {exc}")
+            except json.JSONDecodeError:
+                parsed = None
+
+            if isinstance(parsed, (list, tuple)):
+                domains_hosts = [str(h).strip() for h in parsed if h and str(h).strip() != "*"]
+            elif isinstance(parsed, str):
+                domains_hosts = [h.strip() for h in parsed.split(",") if h.strip() and h.strip() != "*"]
+            else:
+                domains_hosts = [h.strip() for h in domains_raw.replace("\n", ",").split(",") if h.strip() and h.strip() != "*"]
+
+            if not domains_hosts and domains_raw:
+                raise exceptions.InitError(
+                    '环境变量 DOMAINS 必须为 JSON 列表或逗号分隔字符串, 例如 ["example.com"] 或 example.com,www.example.com'
+                )
         
         # 收集 Vercel 环境变量
         for env_var in ["VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"]:
@@ -257,8 +267,10 @@ def _load_allowed_hosts(local_config):
         else:
             hosts = domains_hosts or vercel_hosts
             if not hosts:
-                raise exceptions.InitError('DOMAINS 未设置且未检测到 Vercel 环境变量, 请为 DOMAINS 环境变量填写实际域名, 例如 ["example.com"]')
-            logging.info(f"从{'环境变量 DOMAINS' if domains_hosts else 'Vercel 环境变量'}获取域名: {hosts}")
+                raise exceptions.InitError(
+                    'DOMAINS 未设置且未检测到平台自动注入域名, 请为 DOMAINS 环境变量填写实际域名, 例如 ["example.com"] 或 example.com'
+                )
+            logging.info(f"从{'环境变量 DOMAINS' if domains_hosts else '平台环境变量'}获取域名: {hosts}")
         
         return hosts
 
@@ -329,7 +341,7 @@ else:
     DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 SESSION_COOKIE_AGE = 86400
-SESSION_ENGINE = get_session_engine(bool(os.environ.get("VERCEL")))
+SESSION_ENGINE = get_session_engine(bool(os.environ.get("VERCEL") or os.environ.get("QEXO_RUNTIME") == "edgeone"))
 
 # Passkeys / WebAuthn Configuration
 def get_fido_server_id(request=None):

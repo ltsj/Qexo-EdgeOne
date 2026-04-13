@@ -458,6 +458,12 @@ def do_update(request):
         if not url:
             context = {"msg": gettext("UPDATE_NO_CHANNEL"), "status": False}
             return JsonResponse(safe=False, data=context)
+        if check_if_edgeone():
+            context = {
+                "msg": "EdgeOne 部署暂不支持在线自更新，请通过 Git 推送代码后重新部署。",
+                "status": False,
+            }
+            return JsonResponse(safe=False, data=context)
         if check_if_vercel():
             res = VercelOnekeyUpdate(url)
         else:

@@ -508,6 +508,14 @@ def check_if_vercel():
     return False
 
 
+def check_if_edgeone():
+    if os.environ.get("QEXO_RUNTIME") == "edgeone":
+        return True
+    if os.environ.get("EDGEONE") == "1":
+        return True
+    return False
+
+
 def check_if_docker():
     if os.environ.get("DOCKER"):
         return True
@@ -1357,7 +1365,8 @@ print("           _               _ \n" +
       "   / /\\ \\ | |_ \\| | | |/ _| | | | |\n" +
       "  / ____ \\| |_) | |_| | (_| | |_| |\n" +
       " /_/    \\_\\____/ \\____|\\____|\\____|")
-print(gettext("CURRENT_ENV") + ": " + ("Vercel" if check_if_vercel() else gettext("LOCAL")) + " / " + (
+runtime_name = "Vercel" if check_if_vercel() else ("EdgeOne" if check_if_edgeone() else gettext("LOCAL"))
+print(gettext("CURRENT_ENV") + ": " + runtime_name + " / " + (
     "Docker" if check_if_docker() else pf.system()) + " / Qexo " + QEXO_VERSION + " / Python " + pf.python_version() + " / " + get_db_config())
 
 if check_if_vercel():
