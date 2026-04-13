@@ -258,11 +258,20 @@ class Provider(object):
         return self.delete(old, f"Rename {old} to {new} by Qexo", autobuild)
 
 
-from .providers import _all_providers
+_all_providers = None
+
+
+def _get_all_providers():
+    global _all_providers
+    if _all_providers is None:
+        from .providers import _all_providers as provider_map
+
+        _all_providers = provider_map
+    return _all_providers
 
 
 def all_providers():
-    return list(_all_providers.keys())
+    return list(_get_all_providers().keys())
 
 
 def all_configs():
@@ -270,12 +279,14 @@ def all_configs():
 
 
 def get_params(provider_name):
-    if provider_name not in _all_providers:
+    providers = _get_all_providers()
+    if provider_name not in providers:
         raise NoSuchProviderError(provider_name)
-    return _all_providers[provider_name].params
+    return providers[provider_name].params
 
 
 def get_provider(provider_name: str, **kwargs):
-    if provider_name not in _all_providers:
+    providers = _get_all_providers()
+    if provider_name not in providers:
         raise NoSuchProviderError(provider_name)
-    return _all_providers[provider_name](**kwargs)
+    return providers[provider_name](**kwargs)

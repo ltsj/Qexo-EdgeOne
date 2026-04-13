@@ -10,7 +10,6 @@ from time import strftime, localtime, time, sleep
 from zlib import crc32 as zlib_crc32
 import hashlib
 
-import github
 import html2text as ht
 import requests
 import unicodedata
@@ -454,6 +453,8 @@ def get_latest_version():
     try:
         provider = json.loads(get_setting("PROVIDER"))
         if provider["provider"] == "github":
+            import github
+
             user = github.Github(provider["params"]["token"])
             latest = user.get_repo("am-abudu/Qexo").get_latest_release()
             if latest.tag_name and (latest.tag_name != QEXO_VERSION):
