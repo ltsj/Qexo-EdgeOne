@@ -54,6 +54,12 @@ def main() -> None:
     for name in SOURCE_FILES:
         copy_file(name)
 
+    # Prevent EdgeOne from misclassifying copied helper files as extra WSGI/ASGI entrypoints.
+    for helper_name in ("wsgi.py", "asgi.py"):
+        helper_path = APP_ROOT / "core" / helper_name
+        if helper_path.exists():
+            helper_path.unlink()
+
     shutil.copy2(ROOT / "requirements.txt", FUNCTIONS_ROOT / "requirements.txt")
     (STATIC_OUTPUT_ROOT / ".gitkeep").write_text("", encoding="utf-8")
 

@@ -54,7 +54,8 @@ This repository now includes native EdgeOne Pages support for Python cloud funct
 Required files:
 
 - `edgeone.json`: runs `python3 scripts/prepare_edgeone.py` during build
-- `cloud-functions/index.py`: EdgeOne Pages Python entrypoint
+- `cloud-functions/index.py`: handles `/`
+- `cloud-functions/[[default]].py`: handles all nested paths through Django routing
 - `cloud-functions/app/`: generated helper files copied during build, ignored by git
 - `.edgeone-static/`: empty static output directory generated during build, ignored by git
 
@@ -62,7 +63,7 @@ Deployment notes:
 
 - Set your database environment variables the same way as other deployments.
 - Set `DOMAINS` to your EdgeOne domain list. Both `["example.com"]` and `example.com,www.example.com` are supported.
-- Deploy directly from Git. The build script will copy Django into `cloud-functions/app`, which EdgeOne will package together with the Python entrypoint.
+- Deploy directly from Git. The build script will copy Django into `cloud-functions/app`, and only the root entry files in `cloud-functions/` will be treated as EdgeOne routes.
 - Online self-update is not supported on EdgeOne runtime. Update by pushing new commits and redeploying.
 
 ## Acknowledgements 鸣谢
