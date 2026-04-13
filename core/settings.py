@@ -71,7 +71,13 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'core.wsgi.application'
+# EdgeOne Pages loads the WSGI application directly from cloud-functions/index.py.
+# Keeping a secondary WSGI_APPLICATION target can trigger a recursive import of
+# core.wsgi in some serverless runtimes.
+if os.environ.get("QEXO_RUNTIME") == "edgeone":
+    WSGI_APPLICATION = None
+else:
+    WSGI_APPLICATION = 'core.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
