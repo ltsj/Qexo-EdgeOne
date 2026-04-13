@@ -49,6 +49,11 @@ def patch_django_registry_for_edgeone() -> None:
         self._qexo_populate_owner = current
         try:
             return original_populate(self, installed_apps)
+        except Exception:
+            print("Qexo EdgeOne: Apps.populate() failed with the original exception:")
+            print(traceback.format_exc())
+            self.loading = False
+            raise
         finally:
             if getattr(self, "_qexo_populate_owner", None) == current:
                 self._qexo_populate_owner = None
