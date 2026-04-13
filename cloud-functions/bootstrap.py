@@ -28,12 +28,24 @@ def patch_django_registry_for_edgeone() -> None:
 
     original_populate = Apps.populate
 
+    def reset_registry_state(self) -> None:
+        self.app_configs.clear()
+        self.apps_ready = False
+        self.models_ready = False
+        self.ready = False
+        self.loading = False
+        self.ready_event.clear()
+
     def populate(self, installed_apps=None):
         owner = getattr(self, "_qexo_populate_owner", None)
         current = threading.get_ident()
 
         if self.ready:
             return
+
+        if self.app_configs and not self.loading:
+            print("Qexo EdgeOne: resetting partially populated app registry before retry")
+            reset_registry_state(self)
 
         if self.loading:
             if owner == current:
@@ -51,7 +63,7 @@ def patch_django_registry_for_edgeone() -> None:
         except Exception:
             print("Qexo EdgeOne: Apps.populate() failed with the original exception:")
             print(traceback.format_exc())
-            self.loading = False
+            reset_registry_state(self)
             raise
         finally:
             if getattr(self, "_qexo_populate_owner", None) == current:
