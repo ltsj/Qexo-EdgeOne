@@ -1,8 +1,8 @@
-from bootstrap import setup_python_path
+from bootstrap import get_application
 
-setup_python_path()
 
-from django.core.wsgi import get_wsgi_application
+def application(environ, start_response):
+    return get_application()(environ, start_response)
 
-application = get_wsgi_application()
+
 app = application
