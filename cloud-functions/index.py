@@ -13,6 +13,6 @@ sys.path.insert(0, str(APP_ROOT))
 os.environ.setdefault("QEXO_RUNTIME", "edgeone")
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "core.settings")
 
-from django.core.wsgi import get_wsgi_application
+from core.wsgi import application
 
-application = app = get_wsgi_application()
+app = application
