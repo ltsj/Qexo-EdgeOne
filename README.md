@@ -55,13 +55,14 @@ Required files:
 
 - `edgeone.json`: runs `python3 scripts/prepare_edgeone.py` during build
 - `cloud-functions/index.py`: EdgeOne Pages Python entrypoint
-- `.edgeone-dist/`: generated build artifact directory, ignored by git
+- `cloud-functions/app/`: generated helper files copied during build, ignored by git
+- `.edgeone-static/`: empty static output directory generated during build, ignored by git
 
 Deployment notes:
 
 - Set your database environment variables the same way as other deployments.
 - Set `DOMAINS` to your EdgeOne domain list. Both `["example.com"]` and `example.com,www.example.com` are supported.
-- Deploy directly from Git. The build script will package Django into `.edgeone-dist/cloud-functions/app`.
+- Deploy directly from Git. The build script will copy Django into `cloud-functions/app`, which EdgeOne will package together with the Python entrypoint.
 - Online self-update is not supported on EdgeOne runtime. Update by pushing new commits and redeploying.
 
 ## Acknowledgements 鸣谢

@@ -1,5 +1,8 @@
 .vercel
 .edgeone-dist
+.edgeone-static
+cloud-functions/app
+cloud-functions/requirements.txt
 *.py[cod]
 .idea
 tmp

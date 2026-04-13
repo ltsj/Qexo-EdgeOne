@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-import json
 import shutil
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-DIST_ROOT = ROOT / ".edgeone-dist"
-FUNCTIONS_ROOT = DIST_ROOT / "cloud-functions"
+LEGACY_DIST_ROOT = ROOT / ".edgeone-dist"
+STATIC_OUTPUT_ROOT = ROOT / ".edgeone-static"
+FUNCTIONS_ROOT = ROOT / "cloud-functions"
 APP_ROOT = FUNCTIONS_ROOT / "app"
 
 SOURCE_DIRS = ("core", "hexoweb", "templates", "db")
@@ -35,24 +35,18 @@ def copy_file(name: str) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dst)
 
-
-def write_package_json() -> None:
-    package_json = {
-        "name": "qexo-edgeone",
-        "private": True,
-        "version": "0.0.0",
-    }
-    (DIST_ROOT / "package.json").write_text(
-        json.dumps(package_json, indent=2, ensure_ascii=True) + "\n",
-        encoding="utf-8",
-    )
+def reset_dir(path: Path) -> None:
+    if path.exists():
+        shutil.rmtree(path)
+    path.mkdir(parents=True, exist_ok=True)
 
 
 def main() -> None:
-    if DIST_ROOT.exists():
-        shutil.rmtree(DIST_ROOT)
+    if LEGACY_DIST_ROOT.exists():
+        shutil.rmtree(LEGACY_DIST_ROOT)
 
-    APP_ROOT.mkdir(parents=True, exist_ok=True)
+    reset_dir(APP_ROOT)
+    reset_dir(STATIC_OUTPUT_ROOT)
 
     for name in SOURCE_DIRS:
         copy_tree(name)
@@ -61,11 +55,9 @@ def main() -> None:
         copy_file(name)
 
     shutil.copy2(ROOT / "requirements.txt", FUNCTIONS_ROOT / "requirements.txt")
-    shutil.copy2(ROOT / "cloud-functions" / "index.py", FUNCTIONS_ROOT / "index.py")
+    (STATIC_OUTPUT_ROOT / ".gitkeep").write_text("", encoding="utf-8")
 
-    write_package_json()
-
-    print(f"Prepared EdgeOne bundle at {DIST_ROOT}")
+    print(f"Prepared EdgeOne helper files at {APP_ROOT}")
 
 
 if __name__ == "__main__":
