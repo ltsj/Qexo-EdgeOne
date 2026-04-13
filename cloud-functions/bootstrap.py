@@ -1,6 +1,8 @@
 import os
 import sys
 from pathlib import Path
+import threading
+import traceback
 
 
 FUNCTIONS_ROOT = Path(__file__).resolve().parent
@@ -17,3 +19,39 @@ def setup_python_path() -> None:
 
     os.environ.setdefault("QEXO_RUNTIME", "edgeone")
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "core.settings")
+
+
+def patch_django_registry_for_edgeone() -> None:
+    from django.apps.registry import Apps
+
+    if getattr(Apps, "_qexo_edgeone_patched", False):
+        return
+
+    original_populate = Apps.populate
+
+    def populate(self, installed_apps=None):
+        owner = getattr(self, "_qexo_populate_owner", None)
+        current = threading.get_ident()
+
+        if self.ready:
+            return
+
+        if self.loading:
+            if owner == current:
+                print("Qexo EdgeOne: suppressed reentrant Apps.populate() call")
+                print("".join(traceback.format_stack(limit=24)))
+                return
+
+            self.ready_event.wait(timeout=10)
+            if self.ready:
+                return
+
+        self._qexo_populate_owner = current
+        try:
+            return original_populate(self, installed_apps)
+        finally:
+            if getattr(self, "_qexo_populate_owner", None) == current:
+                self._qexo_populate_owner = None
+
+    Apps.populate = populate
+    Apps._qexo_edgeone_patched = True
